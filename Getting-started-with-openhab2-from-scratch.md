@@ -20,3 +20,27 @@ change password, fill ~/.ssh/authorized_keys with public key(s).
 Follow openHABian instructions for [installation on 
 "other linux systems"](https://www.openhab.org/docs/installation/openhabian.html#other-linux-systems-add-openhabian-just-like-any-other-software).
 
+While stepping through the openHABian configuration, I chose these from the optional parts:
+- Log Viewer
+- Mosquitto. Set authentication password here now, or it will be a hassle later.
+- Influxdb & Grafana
+- NodeRED
+- 1wire. Does not succeed.
+- change hostname
+- change time zone
+- Change passwords for samba and amandabackup
+
+Reboot. openHAB is not running after the reboot.
+
+Restart the configuration menu. Executing openHAB stable seems to fix the 1wire setup.
+The fix_permissions seems to have been missing. Rebooting again. openHAB is still not running.
+
+    pi@openhab:~ $ service openhab2 status
+    
+    ● openhab2.service - openHAB 2 - empowering the smart home
+       Loaded: loaded (/usr/lib/systemd/system/openhab2.service; enabled; vendor preset: enabled)
+       Active: activating (auto-restart) (Result: exit-code) since Sun 2019-07-14 22:30:46 CEST; 2s ago
+         Docs: https://www.openhab.org/docs/
+               https://community.openhab.org
+      Process: 780 ExecStart=/usr/share/openhab2/runtime/bin/karaf $OPENHAB_STARTMODE (code=exited, status=1/FAILURE)
+     Main PID: 780 (code=exited, status=1/FAILURE)
