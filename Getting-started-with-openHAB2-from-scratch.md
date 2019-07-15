@@ -44,3 +44,5 @@ The fix_permissions seems to have been missing. Rebooting again. openHAB is stil
                https://community.openhab.org
       Process: 780 ExecStart=/usr/share/openhab2/runtime/bin/karaf $OPENHAB_STARTMODE (code=exited, status=1/FAILURE)
      Main PID: 780 (code=exited, status=1/FAILURE)
+
+I want to ask for help on the openHAB community forum. The forum template wants me to fill in the Java version. The process so far has not installed any Java version. The openhab2 package that was installed only suggests Java, and does not recommend it nor depend on it. After installing the suggested default-jre-headless and another reboot, openHAB finally runs.
