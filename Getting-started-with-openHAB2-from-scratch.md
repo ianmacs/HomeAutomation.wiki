@@ -46,3 +46,45 @@ The fix_permissions seems to have been missing. Rebooting again. openHAB is stil
      Main PID: 780 (code=exited, status=1/FAILURE)
 
 I want to ask for help on the openHAB community forum. The forum template wants me to fill in the Java version. The process so far has not installed any Java version. The openhab2 package that was installed only suggests Java, and does not recommend it nor depend on it. After installing the suggested default-jre-headless and another reboot, openHAB finally runs.
+
+I connect to it at http://openhab:8080/ and select the standard setup.
+
+File /etc/openhabian.conf contains a time server setting that points to the ntp pool. I do not see the need to have two devices in my home network query outside time servers independently, and edit this setting to point openHAB to my router to use as the time server. Changing this file did not trigger activity in the log, therefore I restart openHAB 2 manually to activate the change.
+
+## Creating stuff in openHAB
+
+I do not want to rely on PaperUI to do things for me. Bad experience in the past.
+
+The first thing (item?) I want to measure is the CPU temperature of the Raspberry Pi where openHAB runs. I can read the CPU temperature on the PI with 
+    cat /sys/class/thermal/thermal_zone0/temp
+which returns the temperature in milli-degrees Celsius. To convert the temperature to degrees Celsius I can insert a decimal point before the last 3 digits:
+    sed -e 's/\(.*\)\(...\)$/\1.\2/' /sys/class/thermal/thermal_zone0/temp
+To invoke a command and use the output as data I need the exec binding in openHAB. To install it, I edit the configuration file /etc/openhab2/services/addons.cfg, uncomment the binding line and make it look
+    binding = exec
+Saving the file triggers installation of the bining as I can observe in the log window. The documentation of the exec binding https://www.openhab.org/addons/bindings/exec/ tells me I need a thing definition like
+    Thing exec:command:uniquename [command="/command/to/execute here", interval=15, timeout=5, autorun=false]
+I create a new file `/etc/openhab2/things/raspberry_pi.things`, insert
+    Thing exec:command:RaspberryOpenhabTemperature [command="sed -e 's/\\(.*\\)\\(...\\)$/\\1.\\2/' /sys/class/thermal/thermal_zone0/temp", interval=15, timeout=5, autorun=false]
+(I think I need to escape the backslashed) and save the file. The openHAB log prints:
+    2019-07-16 11:33:59.172 [INFO ] [el.core.internal.ModelRepositoryImpl] - Loading model 'raspberry_pi.things'
+    2019-07-16 11:33:59.318 [hingStatusInfoChangedEvent] - 'exec:command:RaspberryOpenhabTemperature' changed from UNINITIALIZED to INITIALIZING
+    2019-07-16 11:33:59.331 [hingStatusInfoChangedEvent] - 'exec:command:RaspberryOpenhabTemperature' changed from INITIALIZING to ONLINE
+    2019-07-16 11:33:59.359 [WARN ] [hab.binding.exec.handler.ExecHandler] - Couldn't transform response because transformationService of type 'REGEX' is unavailable
+    2019-07-16 11:34:00.363 [INFO ] [el.core.internal.ModelRepositoryImpl] - Refreshing model 'raspberry_pi.things'
+    2019-07-16 11:34:14.418 [WARN ] [hab.binding.exec.handler.ExecHandler] - Couldn't transform response because transformationService of type 'REGEX' is unavailable
+I'm not sure what the warning means. Googling the warning tells me that I need to install the REGEX transformation. I edit the `#transformation =` line in `/etc/openhab2/services/addons.cfg` to read
+    transformation = regex
+and the openHAB log file tells me that the extension 'transformation-regex' has been installed, and the warnings stop. The exec documentation tells me I need an item similar to
+    String APCRaw "[%s]" (All) {channel="exec:command:apc:output"}
+    Number YourNumber "Your Number [%.1f °C]"
+therefore I'm creating an item in new file `/etc/openhab2/items/raspberry_pi.items` like this:
+    Number RaspberryOpenhabTemperatureValue "[%.1f   C]" (All) {channel="exec:command:RaspberryOpenhabTemperature:output"}
+The log tells me
+    2019-07-16 12:06:09.855 [INFO ] [el.core.internal.ModelRepositoryImpl] - Loading model 'raspberry_pi.items'
+    2019-07-16 12:06:09.932 [.ItemChannelLinkAddedEvent] - Link 'RaspberryOpenhabTemperatureValue-exec:command:RaspberryOpenhabTemperature:output' has been added.
+    2019-07-16 12:06:10.952 [INFO ] [el.core.internal.ModelRepositoryImpl] - Refreshing model 'raspberry_pi.items'
+Which is at least not an error or a warning. Where is my CPU temperature now? I look in PaperUI control and find it:
+    Value -NaN C
+Disappointing. Maybe the backslash escapes were not needed after all? Removing sed and replace it with cat to see if a basic integer number can enter openHAB:
+    Thing exec:command:RaspberryOpenhabTemperature [command="cat /sys/class/thermal/thermal_zone0/temp", interval=15, timeout=5, autorun=false]
+But after that, the value is still minus not-a-number.
