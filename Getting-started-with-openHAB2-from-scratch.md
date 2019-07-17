@@ -191,5 +191,5 @@ To create a graph, I use HABPanel.
 In HABPanel, I create a chart item, edit it to be a chart n3-line-chart, set persistence service to influxdb.
 In the axis tab, I set y limits to 10 and 90 and ticks to 10.
 In the series tab, I select Item: RaspberryOpenhabTemperature and a color for it, and choose live update.
-Save and Run. This is the graph displayed: [[images/raspberrycpugraphscreenshot.png]]
-
+Save and Run. This is the graph displayed: 
+![HABPanel graph of CPU temperature](https://github.com/ianmacs/HomeAutomation/raw/master/images/raspberrycpugraphscreenshot.png)
