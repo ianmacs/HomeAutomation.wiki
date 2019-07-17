@@ -180,3 +180,15 @@ Create file `/etc/openhab2/persistence/influxdb.persist` with content
         RaspberryOpenhabTemperature : strategy = everyChange
     }
 
+openHAB starts to store CPU temperature values in influxdb as can be verified by
+
+    influx -username admin -password SomePassword
+    use openhab
+    show series
+    select * from RaspberryOpenhabTemperature
+
+To create a graph, I use HABPanel. 
+In HABPanel, I create a chart item, edit it to be a chart n3-line-chart, set persistence service to influxdb.
+In the axis tab, I set y limits to 10 and 90 and ticks to 10.
+In the series tab, I select Item: RaspberryOpenhabTemperature and a color for it, and choose live update.
+Save and Run.
