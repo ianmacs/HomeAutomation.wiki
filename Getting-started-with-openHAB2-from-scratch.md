@@ -151,4 +151,32 @@ Now, the PaperUI control page shows the item with a reasonable temperature value
 
 ### Creating a chart of the CPU temperature
 
-Trying to create a chart of the CPU temperature in HabPanel does not succeed. Probably because persistence is not activated.
+Trying to create a chart of the CPU temperature in HabPanel does not succeed. 
+Probably because persistence is not activated. 
+I try to follow this tutorial 
+https://community.openhab.org/t/influxdb-grafana-persistence-and-graphing/13761:
+Edit file `/etc/openhab2/services/addons.cfg` to contain the line
+
+    persistence = influxdb
+
+Create inside influxdb a database and a user for openhab:
+
+    influx -username admin -password <password_from_installation>
+    CREATE USER openhab WITH PASSWORD 'supersecrtepassword'
+    CREATE DATABASE openhab
+    GRANT ALL ON openhab to openhab
+
+Edit file `/etc/openhab2/services/influxdb.cfg` to insert the password.
+
+Create file `/etc/openhab2/persistence/influxdb.persist` with content
+
+    Strategies {
+        everyMinute : "0 * * * * ?"
+        everyHour   : "0 0 * * * ?"
+        everyDay    : "0 0 0 * * ?"
+    }
+    
+    Items {
+        RaspberryOpenhabTemperature : strategy = everyChange
+    }
+
