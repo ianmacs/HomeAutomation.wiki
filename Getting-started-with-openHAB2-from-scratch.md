@@ -55,7 +55,13 @@ File /etc/openhabian.conf contains a time server setting that points to the ntp 
 
 I do not want to rely on PaperUI to do things for me. Bad experience in the past.
 
-The first thing (item?) I want to measure is the CPU temperature of the Raspberry Pi where openHAB runs. I can read the CPU temperature on the PI with 
+The first thing (item?) I want to measure is the CPU temperature of the Raspberry Pi where openHAB runs.
+
+### First (failed) attempt to import CPU temperature into openHAB 
+
+This attempt failed. The second attempt works better.
+
+I can read the CPU temperature on the PI with 
 
     cat /sys/class/thermal/thermal_zone0/temp
 
@@ -112,4 +118,37 @@ Disappointing. Maybe the backslash escapes were not needed after all? Removing s
 
     Thing exec:command:RaspberryOpenhabTemperature [command="cat /sys/class/thermal/thermal_zone0/temp", interval=15, timeout=5, autorun=false]
 
-But after that, the value is still minus not-a-number.
+But after that, the value is still minus not-a-number. Time to ask the openHAB forum for help: 
+https://community.openhab.org/t/create-first-item-on-a-new-installation-with-config-files/78110
+
+The "exec" binding can only produce Strings and not Numbers. 
+To fix this, either the temperature has to be imported as Strings, 
+and significantly more stuff has to be done inside openHAB to convert the strings to numbers, 
+or the "systeminfo" binding can be used to read the CPU temperature. 
+I am going to implement the second option, using "systeminfo".
+To remove again what I have created so far in this first attempt, 
+I empty the ".things" and ".items" files and remove the "regex" 
+transformation and the "exec" binding from the config files.
+
+### Second (successful) attempt to import CPU temperature into openHAB 
+
+I am going to use the "systeminfo" binding to read the CPU temperature of 
+the Raspberry Pi 4 running openHAB into openHAB. 
+File `/etc/openhab2/services/addons.cfg` is edited to contain the line:
+
+    binding = systeminfo
+
+Using the examples in the "systeminfo" documentation, I create file 
+`/etc/openhab2/things/raspberry_pi.things` with content
+
+    systeminfo:computer:RaspberryOpenhab [interval_high=7, interval_medium=80]
+
+and file `etc/openhab2/items/raspberry_pi.items` with content
+
+    Number RaspberryOpenhabTemperature "CPU Temperature" <temperature> { channel="systeminfo:computer:RaspberryOpenhab:sensors#cpuTemp" }
+
+Now, the PaperUI control page shows the item with a reasonable temperature value.
+
+### Creating a chart of the CPU temperature
+
+Trying to create a chart of the CPU temperature in HabPanel does not succeed. Probably because persistence is not activated.
