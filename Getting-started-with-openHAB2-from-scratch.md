@@ -196,16 +196,17 @@ Save and Run. This is the graph displayed:
 
 ## Measure power consumption of freezer
 
-I have a switchable power socket that runs the tasmota firmware https://github.com/arendst/Sonoff-Tasmota.
+I have a switchable power socket that runs the Tasmota firmware 
+https://github.com/arendst/Sonoff-Tasmota.
 This power socket can also monitor the power consumed by the connected device.
 I want to use this power socket to monitor the power consumption of my freezer.
-I configure the power socket in the tasmota firmware web interface to use 
-the mosquitto server installed with openHABian. 
+I configure the power socket in the Tasmota firmware web interface to use 
+the Mosquitto server installed with openHABian. 
 The device name that it uses is u-freezer.
 
-With mosquitto_sub I verify that the socket sends mqtt messages to mosquitto:
+With mosquitto_sub I verify that the socket sends MQTT messages to mosquitto:
 
-    mosquitto_sub -t '+/u-freezer/+' -h localhost -u openhabian -P openhabian2019 -v
+    mosquitto_sub -t '+/u-freezer/+' -h localhost -u openhabian -P OkIneedANewPassword -v
 
 which displays things like these
 
@@ -219,3 +220,30 @@ It can be lowered to every 10 seconds (that's the minimum possible value) with
     teleperiod 10
 
 in the web console of the tasmota firmware.
+I follow this guide for the openHAB MQTT integration: 
+https://hoeser-medien.de/2018/12/sonoff-tasmota-mit-openhab-2-4-mqtt/
+and create a file `/etc/openhab2/things/mosquitto_bridge.things` with content
+
+    Bridge mqtt:broker:mosquitto "Mosquitto" [
+      host="localhost",
+      secure=false,
+      username="openhabian",
+      password="GoodPassword",
+      clientid="openHAB"
+    ]
+
+and then create file `/etc/openhab2/things/mosquitto.things` with content
+
+    Thing mqtt:topic:u-freezer "Freezer Power Socket" (mqtt:broker:mosquitto) {
+      Channels:
+        Type string : POW-Voltage    "POW Voltage"     [ stateTopic="tele/u-freezer/SENSOR" ]
+    } // end of thing
+
+and finally create file /etc/openhab2/items/mosquitto.items` with content
+
+    String Sonoff_Sensors "[%s]" { channel="mqtt:topic:u-freezer:POW-Voltage"}
+
+After trying a few variants of the above file contents, and a restart of openHAB, 
+the bridge, and thing go online without errors. 
+A link is created from the thing to the item, says the log.
+But the item does not appear on the control page of PaperUI. Frustrating.
