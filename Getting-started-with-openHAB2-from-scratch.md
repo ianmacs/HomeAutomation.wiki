@@ -193,3 +193,29 @@ In the axis tab, I set y limits to 10 and 90 and ticks to 10.
 In the series tab, I select Item: RaspberryOpenhabTemperature and a color for it, and choose live update.
 Save and Run. This is the graph displayed: 
 ![HABPanel graph of CPU temperature](https://github.com/ianmacs/HomeAutomation/raw/master/images/raspberrycpugraphscreenshot.png)
+
+## Measure power consumption of freezer
+
+I have a switchable power socket that runs the tasmota firmware https://github.com/arendst/Sonoff-Tasmota.
+This power socket can also monitor the power consumed by the connected device.
+I want to use this power socket to monitor the power consumption of my freezer.
+I configure the power socket in the tasmota firmware web interface to use 
+the mosquitto server installed with openHABian. 
+The device name that it uses is u-freezer.
+
+With mosquitto_sub I verify that the socket sends mqtt messages to mosquitto:
+
+    mosquitto_sub -t '+/u-freezer/+' -h localhost -u openhabian -P openhabian2019 -v
+
+which displays things like these
+
+    tele/u-freezer/STATE {"Time":"2019-07-18T14:43:31","Uptime":"0T00:51:51","Heap":15,"SleepMode":"Dynamic","Sleep":50,"LoadAvg":20,"POWER":"ON","Wifi":{"AP":1,"SSId":"MySSID","BSSId":"D0:12:34:56:78:9A","Channel":4,"RSSI":42,"LinkCount":1,"Downtime":"0T00:00:05"}}
+    tele/u-freezer/SENSOR {"Time":"2019-07-18T14:43:32","ENERGY":{"TotalStartTime":"2019-07-16T20:58:38","Total":0.916,"Yesterday":0.541,"Today":0.335,"Period":0,"Power":0,"ApparentPower":0,"ReactivePower":0,"Factor":0.00,"Voltage":232,"Current":0.000}}
+
+... if you wait long enough. 
+The default update frequency of these messages is every 5 minutes. 
+It can be lowered to every 10 seconds (that's the minimum possible value) with
+
+    teleperiod 10
+
+in the web console of the tasmota firmware.
