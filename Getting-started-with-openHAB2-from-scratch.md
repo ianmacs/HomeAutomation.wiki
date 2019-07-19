@@ -222,7 +222,8 @@ It can be lowered to every 10 seconds (that's the minimum possible value) with
 in the web console of the tasmota firmware.
 I follow this guide for the openHAB MQTT integration: 
 https://hoeser-medien.de/2018/12/sonoff-tasmota-mit-openhab-2-4-mqtt/
-and create a file `/etc/openhab2/things/mosquitto_bridge.things` with content
+and add the mqtt binding in file /etc/openhab2/services/addons.cfg, 
+create a file `/etc/openhab2/things/mosquitto_bridge.things` with content
 
     Bridge mqtt:broker:mosquitto "Mosquitto" [
       host="localhost",
@@ -247,3 +248,67 @@ After trying a few variants of the above file contents, and a restart of openHAB
 the bridge, and thing go online without errors. 
 A link is created from the thing to the item, says the log.
 But the item does not appear on the control page of PaperUI. Frustrating.
+
+After a lot of reading and trying things out, my configuration files finally look like this:
+
+    grep -v ^# /etc/openhab2/services/addons.cfg
+    
+    binding = systeminfo, mqtt
+    persistence = influxdb
+    transformation = jsonpath
+
+    cat /etc/openhab2/things/mosquitto_bridge.things 
+    Bridge mqtt:broker:mosquitto "Mosquitto" [
+      host="localhost",
+      secure=false,
+      username="openhabian",
+      password="FantasticPassword",
+      clientid="openHAB"
+    ]
+
+    cat /etc/openhab2/things/mosquitto.things 
+    Thing mqtt:topic:mosquitto:u-freezer "Freezer Power Socket" (mqtt:broker:mosquitto) {
+      Channels:
+        Type string : switchstate "Freezer Switch" [ stateTopic="tele/u-freezer/STATE",  transformationPattern="JSONPATH:$.POWER" ]
+        Type number : power "Freezer Power" [ stateTopic="tele/u-freezer/SENSOR", transformationPattern="JSONPATH:$.ENERGY.Power" ]
+    } // end of thing
+
+    cat /etc/openhab2/items/mosquitto.items
+    Switch Freezer_Switch "[%s]" { channel="mqtt:topic:u-freezer:switchstate"}
+    Number Freezer_Power "[%d]" { channel="mqtt:topic:mosquitto:u-freezer:power"}
+
+Note the discrepancy in the channel naming between these items.
+I think the Number item references the channel correctly. At least,
+it did not work until I inserted `:mosquitto:` there.
+The Switch item curiosly also works. Leaving it like that was just
+an oversight.
+
+    cat /etc/openhab2/persistence/influxdb.persist
+    Strategies {
+        everyMinute : "0 * * * * ?"
+        everyHour   : "0 0 * * * ?"
+        everyDay    : "0 0 0 * * ?"
+    }
+    
+    Items {
+        * : strategy = everyUpdate
+    }
+
+I can now draw a graph of the power used by the freezer over time in HABPanel:
+![Power consumption of freezer over time](https://github.com/ianmacs/HomeAutomation/raw/master/images/freezer_power_chart.png)
+
+The freezer periodically activates its motor to keep the low temperature inside at the target. 
+The second-to-last activation is significantly longer than the other activations. 
+I want to use openHAB to warn me when the freezer door is left open. 
+This happens about twice a year by accident in our household.
+The freezer has a built-in alarm that has so far failed to detect the situation.
+It has never warned us.
+
+During the second-to-last freezer motor activation, the freezer door was left open by a small gap.
+More details in this graph:
+![Power consumption of freezer over time with door left open a tiny gap](https://github.com/ianmacs/HomeAutomation/raw/master/images/freezer_power_chart_detail.png)
+
+Normally, the freezer motor is activated for about 9 mintutes, and then the freezer is idle for about 17 minutes.
+In this experiment, I opened the freezer door by a small gap about 6 minutes into the idle interval. The idle interval was then shorter than normal, around 12 minutes instead of 17 minutes, and the following active interval was significantly longer. After 20 minutes of activity, more than double the usual time, I closed the door gap again manually.
+
+Next thing I need to do is to detect this situation with openHAB and implement a way to warn us so that someone gets notified and closes the door again.
