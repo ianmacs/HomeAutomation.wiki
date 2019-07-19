@@ -312,3 +312,12 @@ Normally, the freezer motor is activated for about 9 mintutes, and then the free
 In this experiment, I opened the freezer door by a small gap about 6 minutes into the idle interval. The idle interval was then shorter than normal, around 12 minutes instead of 17 minutes, and the following active interval was significantly longer. After 20 minutes of activity, more than double the usual time, I closed the door gap again manually.
 
 Next thing I need to do is to detect this situation with openHAB and implement a way to warn us so that someone gets notified and closes the door again.
+
+## Epilogue
+
+It turns out that the connection to the switch item was in fact not working. What I saw working was an item that I had created with PaperUI during my attempts to get anything in openHAB to react to MQTT. Now I seem to be stuck with this item, it cannot be deleted anymore with PaperUI.
+
+2 years ago I have set up an openHAB system with PaperUI to collect temperature data from my heating system. 
+And in the end felt that I have learned nothing about some important parts of openHAB, like sitemaps and rules, and there was no way out of this corner that I had myself painted in, and finally the system stopped to work properly and I had no idea how to fix it. This is why this time, I wanted to configure everything in openHAB using config files. 
+
+By now I have decided that openHAB is not worth the effort. Configuring openHAB requires constant fighting against the system, the documentation that I find is lacking or outdated. I can find better ways to spend my time.
