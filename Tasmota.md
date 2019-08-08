@@ -111,20 +111,20 @@ except for the errors.
 - MQTT host, credentials and topic
 - Module
 - Find the new device in router,
--- reserve its IP address,
--- disallow internet access.
+ - reserve its IP address,
+ - disallow internet access.
 - Issue commands (see https://github.com/arendst/Sonoff-Tasmota/wiki/Commands):
--- PowerOnState OFF
--- NtpServer1 fritz.box
--- NtpServer2 0
--- NtpServer3 0
--- TimeSTD
--- TimeDST
--- Timezone 99
--- WebPassword secret
--- Latitude
--- Longitude
--- Altitude
--- CurrentSet
--- VoltageSet
--- PowerSet
+ - PowerOnState OFF
+ - NtpServer1 fritz.box
+ - NtpServer2 0
+ - NtpServer3 0
+ - TimeSTD
+ - TimeDST
+ - Timezone 99
+ - WebPassword secret
+ - Latitude
+ - Longitude
+ - Altitude
+ - CurrentSet
+ - VoltageSet
+ - PowerSet
