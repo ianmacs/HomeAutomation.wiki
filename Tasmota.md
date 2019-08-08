@@ -110,9 +110,9 @@ except for the errors.
 - Wifi credentials + hostname
 - MQTT host, credentials and topic
 - Module
-- Find the new device in router,
- * reserve its IP address,
- - disallow internet access.
+* Find the new device in router,
+** reserve its IP address,
+ * disallow internet access.
 - Issue commands (see https://github.com/arendst/Sonoff-Tasmota/wiki/Commands):
  - PowerOnState OFF
  - NtpServer1 fritz.box
