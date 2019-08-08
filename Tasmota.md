@@ -1,7 +1,9 @@
 # Avoid sending Wifi password over unencrypted connection
 
+## Option 1: compile password into firmware
+
 The wifi password has to be compiled into the firmware to avoid sending it over the unencrypted open AP that
-newly flashed devices would start with otherwise. Instructions are here: https://github.com/arendst/Sonoff-Tasmota/wiki/PlatformIO. My changes are:
+newly flashed devices would start with otherwise. Instructions are here: https://github.com/arendst/Sonoff-Tasmota/wiki/PlatformIO. Git can be used to clone the Tasmota source. My changes are:
 
     diff --git a/platformio.ini b/platformio.ini
     index f4be6ad3..6e3b9279 100644
@@ -95,3 +97,17 @@ newly flashed devices would start with otherwise. Instructions are here: https:/
      #define APP_TIMEZONE           1                 // [Timezone] +1 hour (Amsterdam) (-13 .. 14 = hours from UTC, 99 = use TIME_DST/TIME_STD)
 
 except for the errors.
+
+## Option 2: Stepstone Wifi
+
+- Create temporary encrypted Wifi access point.
+- Configure new Tasmota device through initial open access point to use the temporary access point.
+- Configure new Tasmota device through temporary encrypted Wifi access point, replace data for temporary access point with regular Wifi credentials.
+- Remove temporary encrypted Wifi access point.
+
+# Configure new Tasmota devices
+
+- Wifi credentials + hostname
+- MQTT host, credentials and topic
+- Module
+- 
