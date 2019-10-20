@@ -19,7 +19,7 @@ Switch on power. The devices appear in the router's device list.
   * `cat >.ssh/authorized_keys`
   * Set `PasswordAuthentication` to `no` in `/etc/ssh/sshd_config`. 
   * `sudo mkdir /data`
-  * modify `/etc/fstab` to mount the SSD to `/data` and to enable the swap partition (adapt the identifiers!):
+  * modify `/etc/fstab` to mount the SSD to `/data` and to enable the swap partition (adapt the identifiers! consult `blkid`):
 ```
 LABEL=data            /data           ext4    defaults,noatime  0       1
 PARTUUID=9473b04f-01  none            swap    sw                0       0
@@ -31,11 +31,11 @@ PARTUUID=9473b04f-01  none            swap    sw                0       0
     * `sudo systemctl stop alsa-state.service avahi-daemon.service bluetooth.service cron.service dbus.service dhcpcd.service getty@tty1.service hciuart.service rng-tools.service rsyslog.service ssh.service systemd-journald.service systemd-logind.service systemd-timesyncd.service systemd-udevd.service triggerhappy.service wpa_supplicant.service`
     * `sudo swapoff /var/swap`
     * `sudo mv /var /data/var`
-    * `sudo ln /data/var/ /var`
+    * `sudo ln -s /data/var/ /var`
     * `sudo mv /home /data/home`
-    * `sudo ln /data/home/ /home`
+    * `sudo ln -s /data/home/ /home`
 * Reboot and ssh again into each of them
-  * Set time zone and memory split in raspi-config:
+  * Set time zone, wifi zone, and memory split in raspi-config:
     * `sudo raspi-config`
   * Update installed software:
     * `sudo apt update`
@@ -43,3 +43,11 @@ PARTUUID=9473b04f-01  none            swap    sw                0       0
     * `sudo aptitude`
   * Avoid relying on the DHCP server as a single point of failure by configuring static IP addresses outside the DHCP range:
     * Uncomment the static IP address example in file `/etc/dhcpcd.conf` and adapt.
+
+After a final reboot, the Raspberry Pis can now be reached through their static IP addresses. The IP address of the MQTT server and of any web interfaces to control the home should not change when the reserve Raspberry Pi takes over because the main Raspberry Pi fails. Linux allows to add additional IP addresses to a network card:
+```
+sudo ip address add 192.168.110.252 dev eth0:1
+```
+would add that address to the Ethernet network interface. That IP address would need to be added by the reserve Raspberry Pi when it takes over because the main Raspberry Pi has failed. It can be statically assigned to the ethernet interface on the main Raspberry Pi.
+
+On the main Raspberry Pi, I am extending `/etc/rc.local` to assign the interface (just add the line above before the line containing `exit`, without `sudo`). 
