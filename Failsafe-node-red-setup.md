@@ -50,4 +50,25 @@ sudo ip address add 192.168.110.252 dev eth0:1
 ```
 would add that address to the Ethernet network interface. That IP address would need to be added by the reserve Raspberry Pi when it takes over because the main Raspberry Pi has failed. It can be statically assigned to the ethernet interface on the main Raspberry Pi.
 
-On the main Raspberry Pi, I am extending `/etc/rc.local` to assign the interface (just add the line above before the line containing `exit`, without `sudo`). 
+On the main Raspberry Pi, I am extending `/etc/rc.local` to assign the interface (just add the line above before the line containing `exit`, without `sudo`).
+
+Edit `/etc/systemd/timesyncd.conf`, set NTP to point to the home router.
+
+## Set up node-red
+* `sudo apt install git mosquitto mosquitto-clients nodered`
+* Set up password protection for MQTT:
+  * `mosquitto_passwd -c mqttpasswd username`
+  * `sudo cp mqttpasswd /etc/mosquitto/`
+  * Extend /etc/mosquitto/mosquitto.conf with
+```
+allow_anonymous false
+password_file /etc/mosquitto/mqttpasswd
+```
+* Restart mosquitto:
+  * `sudo systemctl restart mosquitto`
+* Start node-red:
+  * `sudo systemctl enable nodered`
+  * `sudo systemctl start nodered`
+* Enable node-red projects:
+  * Edit file `/home/pi/.node-red/setting.js`, search for `projects`, change the `enabled` setting from `false` to `true`.
+  * Restart node-red.
