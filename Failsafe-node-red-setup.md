@@ -4,7 +4,9 @@ Both Raspberry Pis are model 4B with 4GB RAM. Each of them is connected to a sep
 
 ## Before first bootup
 For each Raspberry Pi,
-* Mount SD card boot partition on PC, create empty file "ssh" on that partition.
+* Mount SD card boot partition on PC
+  * create empty file "ssh" on that partition,
+  * prevent SSD from using UAS by editing cmdlineline.txt on this partition as described here: [Raspberry Pi Forum: If you have a Raspberry Pi 4 and are getting bad speeds transferring data to/from USB3.0 SSDs, read this](https://www.raspberrypi.org/forums/viewtopic.php?p=1501426). My cmdline.txt starts like this after the change: `usb-storage.quirks=152d:0579:u `.
 * Mount SD card root partition, change host name in /etc/hostname and /etc/hosts to recognizable host names.
 * Attach USB3 SSD to PC, create 8GB linux-swap partition and 120GB ext4 data partition on the SSD.
 
@@ -55,7 +57,7 @@ On the main Raspberry Pi, I am extending `/etc/rc.local` to assign the interface
 Edit `/etc/systemd/timesyncd.conf`, set NTP to point to the home router.
 
 ## Set up node-red
-* `sudo apt install git mosquitto mosquitto-clients nodered`
+* `sudo apt install git mosquitto mosquitto-clients nodered influxdb`
 * Set up password protection for MQTT:
   * `mosquitto_passwd -c mqttpasswd username`
   * `sudo cp mqttpasswd /etc/mosquitto/`
@@ -70,5 +72,5 @@ password_file /etc/mosquitto/mqttpasswd
   * `sudo systemctl enable nodered`
   * `sudo systemctl start nodered`
 * Enable node-red projects:
-  * Edit file `/home/pi/.node-red/setting.js`, search for `projects`, change the `enabled` setting from `false` to `true`.
+  * Edit file `/home/pi/.node-red/settings.js`, search for `projects`, change the `enabled` setting from `false` to `true`.
   * Restart node-red.
