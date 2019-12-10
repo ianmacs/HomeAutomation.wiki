@@ -128,3 +128,13 @@ except for the errors.
   - CurrentSet
   - VoltageSet
   - PowerSet
+
+# Configure Tasmota timers
+
+To switch a light on at sunset and off again at midnight, configure timers in the web console:
+
+    timer1 {"Arm":1, "Mode":0, "Time":"00:00","Output":1,"Action":0,"Days":"1111111","Repeat":1}
+(switch off relay 1 at wall clock time midnight each night)
+
+    timer2 {"Arm":1, "Mode":2, "Time":"00:00","Output":1,"Action":1,"Days":"1111111","Repeat":1}
+(switch on relay 1 at sunset + 0 each night)
